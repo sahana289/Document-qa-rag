@@ -1,0 +1,68 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 526 >>
+stream
+BT
+/F1 12 Tf
+50 750 Td
+(Object-Oriented Programming \(OOP\) - College Notes, Page 1) Tj
+0 -16 Td
+(Object-oriented programming organizes software around objects that combine data and behavior.) Tj
+0 -16 Td
+(The four main principles of OOP are encapsulation, inheritance, polymorphism, and abstraction.) Tj
+0 -16 Td
+(Encapsulation bundles data and methods inside a class and restricts direct access to internal state.) Tj
+0 -16 Td
+(Inheritance lets a child class reuse and extend attributes and methods of a parent class.) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 515 >>
+stream
+BT
+/F1 12 Tf
+50 750 Td
+(Object-Oriented Programming \(OOP\) - College Notes, Page 2) Tj
+0 -16 Td
+(Polymorphism allows objects of different classes to respond to the same method call in different ways.) Tj
+0 -16 Td
+(Method overriding and method overloading are common ways to achieve polymorphism.) Tj
+0 -16 Td
+(Abstraction hides complex implementation details and exposes only the essential features of an object.) Tj
+0 -16 Td
+(An abstract class cannot be instantiated directly and is meant to be subclassed.) Tj
+ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000323 00000 n 
+0000000900 00000 n 
+0000001026 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+1592
+%%EOF
