@@ -86,11 +86,23 @@ Two safeguards prevent hallucination:
 
 ## Running the HTML frontend (recommended)
 
+**Windows, no terminal:** double-click **`start.bat`**. It starts the local server
+silently in the background (no console window stays open) and opens
+**http://localhost:8502** in your browser automatically. Double-click `stop.bat`
+when you want to shut the server down.
+
+Once that server is running, you can also double-click **`frontend/index.html`**
+directly — it detects `file://` and calls `http://127.0.0.1:8502`, so the page works
+the same way. If the server isn't running, the page tells you to start it with
+`start.bat`.
+
+**From a terminal** (any OS):
+
 ```bash
 python server.py
 ```
 
-Open **http://localhost:8502** in your browser. Optional flags: `--host` and `--port`
+Then open **http://localhost:8502**. Optional flags: `--host` and `--port`
 (or `RAG_HOST` / `RAG_PORT` environment variables).
 
 1. Drop or browse to one or more PDF files on the left and wait for the chunk count confirmation.
@@ -132,6 +144,8 @@ citations, and missing-information behaviour.
 ## Project structure
 
 ```text
+start.bat               Double-click launcher (silent server + opens browser)
+stop.bat                Stops the background server
 server.py               HTTP server for the HTML frontend + /api endpoints
 frontend/
   index.html            Page layout

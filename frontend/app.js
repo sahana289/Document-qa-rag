@@ -1,6 +1,10 @@
 "use strict";
 
+const IS_FILE = window.location.protocol === "file:";
+const API_BASE = IS_FILE ? "http://127.0.0.1:8502" : "";
+
 const el = (id) => document.getElementById(id);
+const fileNotice = el("file-notice");
 
 const dropzone = el("dropzone");
 const pdfInput = el("pdf-input");
@@ -70,7 +74,7 @@ async function uploadFiles(files) {
     setFeedback(`Indexing ${file.name}...`);
     try {
       const response = await fetch(
-        "/api/upload?filename=" + encodeURIComponent(file.name),
+        API_BASE + "/api/upload?filename=" + encodeURIComponent(file.name),
         {
           method: "POST",
           headers: { "Content-Type": "application/pdf" },
@@ -85,6 +89,7 @@ async function uploadFiles(files) {
       );
       renderStatus(data);
     } catch (err) {
+      if (IS_FILE && err instanceof TypeError) fileNotice.hidden = false;
       setFeedback(`Failed to index ${file.name}: ${err.message}`, "err");
     }
   }
@@ -155,7 +160,7 @@ async function askQuestion(event) {
   askBtn.disabled = true;
   askBtn.textContent = "Generating...";
   try {
-    const response = await fetch("/api/ask", {
+    const response = await fetch(API_BASE + "/api/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -170,6 +175,7 @@ async function askQuestion(event) {
     if (!response.ok) throw new Error(data.error || "Request failed.");
     renderAnswer(data);
   } catch (err) {
+    if (IS_FILE && err instanceof TypeError) fileNotice.hidden = false;
     showError(err.message);
   } finally {
     askBtn.disabled = false;
@@ -209,7 +215,7 @@ askForm.addEventListener("submit", askQuestion);
 clearBtn.addEventListener("click", async () => {
   if (!confirm("Remove all indexed documents?")) return;
   try {
-    const response = await fetch("/api/clear", { method: "POST" });
+    const response = await fetch(API_BASE + "/api/clear", { method: "POST" });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Could not clear documents.");
     renderStatus(data);
@@ -223,7 +229,19 @@ clearBtn.addEventListener("click", async () => {
   }
 });
 
-fetch("/api/status")
-  .then((r) => r.json())
+function connectionFailed(err) {
+  if (IS_FILE) {
+    fileNotice.hidden = false;
+  }
+  setFeedback("Could not connect to the local server.", "err");
+  return err;
+}
+
+fetch(API_BASE + "/api/status")
+  .then((r) => {
+    if (!r.ok) throw new Error("Server error.");
+    fileNotice.hidden = true;
+    return r.json();
+  })
   .then(renderStatus)
-  .catch(() => setFeedback("Could not connect to the local server.", "err"));
+  .catch(connectionFailed);

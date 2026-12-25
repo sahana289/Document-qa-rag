@@ -21,6 +21,7 @@ from rag import DEFAULT_GEMINI_MODEL, DEFAULT_MIN_SCORE, DEFAULT_TOP_K, RAGPipel
 load_dotenv()
 
 FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
+DEFAULT_PORT = 8502
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024  # 50 MB
 
 _lock = threading.Lock()
@@ -49,12 +50,20 @@ class RAGHandler(BaseHTTPRequestHandler):
         # Keep console output clean; uncomment for request logs.
         pass
 
+    def _cors_headers(self) -> None:
+        # Allows frontend/index.html to talk to this server when double-clicked
+        # directly from disk (file://).
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+
     def _send_json(self, payload: dict, status: int = HTTPStatus.OK) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self._cors_headers()
         self.end_headers()
         self.wfile.write(body)
 
@@ -76,6 +85,7 @@ class RAGHandler(BaseHTTPRequestHandler):
             "Content-Type", content_types.get(path.suffix, "application/octet-stream")
         )
         self.send_header("Content-Length", str(len(data)))
+        self._cors_headers()
         self.end_headers()
         self.wfile.write(data)
 
@@ -87,6 +97,11 @@ class RAGHandler(BaseHTTPRequestHandler):
         if length < 0 or length > MAX_UPLOAD_BYTES:
             raise ValueError("Request body is too large (maximum 50 MB).")
         return self.rfile.read(length)
+
+    def do_OPTIONS(self) -> None:
+        self.send_response(HTTPStatus.NO_CONTENT)
+        self._cors_headers()
+        self.end_headers()
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
@@ -185,17 +200,25 @@ class RAGHandler(BaseHTTPRequestHandler):
 def main() -> None:
     parser = argparse.ArgumentParser(description="RAG HTML frontend server")
     parser.add_argument("--host", default=os.getenv("RAG_HOST", "127.0.0.1"))
-    parser.add_argument("--port", type=int, default=int(os.getenv("RAG_PORT", "8502")))
+    parser.add_argument("--port", type=int, default=int(os.getenv("RAG_PORT", str(DEFAULT_PORT))))
     args = parser.parse_args()
 
+    # Load the embedding model once at startup instead of on the first request.
+    get_pipeline()
     server = ThreadingHTTPServer((args.host, args.port), RAGHandler)
-    print(f"Document QA frontend: http://{args.host}:{args.port}")
+    pid_file = Path(__file__).resolve().parent / ".server.pid"
+    owns_pid_file = args.port == DEFAULT_PORT
+    if owns_pid_file:
+        pid_file.write_text(str(os.getpid()), encoding="utf-8")
+    print(f"Document QA frontend: http://{args.host}:{args.port}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         print("\nShutting down.")
     finally:
         server.server_close()
+        if owns_pid_file:
+            pid_file.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
