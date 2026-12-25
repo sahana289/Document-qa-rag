@@ -8,7 +8,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 import threading
+import urllib.request
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -201,7 +203,21 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="RAG HTML frontend server")
     parser.add_argument("--host", default=os.getenv("RAG_HOST", "127.0.0.1"))
     parser.add_argument("--port", type=int, default=int(os.getenv("RAG_PORT", str(DEFAULT_PORT))))
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Exit 0 if a server is already responding on this port, else exit 1.",
+    )
     args = parser.parse_args()
+
+    if args.check:
+        try:
+            with urllib.request.urlopen(
+                f"http://127.0.0.1:{args.port}/api/status", timeout=2
+            ):
+                sys.exit(0)
+        except Exception:
+            sys.exit(1)
 
     # Load the embedding model once at startup instead of on the first request.
     get_pipeline()

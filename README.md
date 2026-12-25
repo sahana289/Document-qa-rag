@@ -38,7 +38,7 @@ Two safeguards prevent hallucination:
 | PDF reading | pypdf |
 | Embeddings | sentence-transformers (`all-MiniLM-L6-v2`) |
 | Vector search | FAISS (`faiss-cpu`, in-memory) |
-| Answer generation | Gemini API (`google-genai`, default `gemini-2.5-flash`) |
+| Answer generation | Gemini API (`google-genai`, default `gemini-3.5-flash-lite`) |
 
 ## Setup
 

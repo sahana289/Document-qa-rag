@@ -7,7 +7,7 @@ from typing import Protocol, Sequence
 from .vectorstore import RetrievalResult
 
 NOT_FOUND_MESSAGE = "The answer was not found in the provided documents."
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 SYSTEM_INSTRUCTION = (
     "You are a document-based question answering assistant. "
