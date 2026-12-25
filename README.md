@@ -1,9 +1,10 @@
 # Document-Based Question Answering System (RAG)
 
-A small Streamlit application that reads your own PDF documents, retrieves the most
+A small web application that reads your own PDF documents, retrieves the most
 relevant passages, and answers questions using **only** those passages — with source
-document and page-number citations. When the documents do not contain the answer, it
-honestly replies:
+document and page-number citations. It includes a standalone **HTML/CSS/JS frontend**
+served by a lightweight Python server, plus an equivalent **Streamlit** UI. When the
+documents do not contain the answer, it honestly replies:
 
 > The answer was not found in the provided documents.
 
@@ -31,7 +32,9 @@ Two safeguards prevent hallucination:
 | Component | Technology |
 | --- | --- |
 | Language | Python 3.10+ |
-| UI | Streamlit |
+| Frontend | HTML, CSS, vanilla JavaScript (`frontend/`) |
+| Web server | Python standard library (`http.server`, `server.py`) |
+| Alternative UI | Streamlit (`app.py`) |
 | PDF reading | pypdf |
 | Embeddings | sentence-transformers (`all-MiniLM-L6-v2`) |
 | Vector search | FAISS (`faiss-cpu`, in-memory) |
@@ -81,25 +84,32 @@ Two safeguards prevent hallucination:
 
    The key is never committed to Git (`.env` is in `.gitignore`).
 
-## Running the app
+## Running the HTML frontend (recommended)
+
+```bash
+python server.py
+```
+
+Open **http://localhost:8502** in your browser. Optional flags: `--host` and `--port`
+(or `RAG_HOST` / `RAG_PORT` environment variables).
+
+1. Drop or browse to one or more PDF files on the left and wait for the chunk count confirmation.
+2. Paste your Gemini API key in **Settings** (or set `GEMINI_API_KEY` in `.env`).
+3. Type a question and click **Generate Answer** (or press `Ctrl + Enter`).
+4. Read the answer, then review **Retrieved Passages** for each passage's text,
+   source document name, page number, and similarity score.
+
+Adjust **Passages to retrieve** (default 4) and **Minimum relevance** (default 0.32;
+raise it for stricter missing-information handling), or click **Clear all** to reset
+the in-memory index. No frontend build step or external CDN is required.
+
+## Running the Streamlit UI (alternative)
 
 ```bash
 streamlit run app.py
 ```
 
-Open the local URL printed in the terminal (usually `http://localhost:8501`).
-
-1. Upload one or more PDF files using **Upload PDF documents**.
-2. Wait for the chunk/index confirmation.
-3. Type a question and click **Generate Answer**.
-4. Read the answer and expand **Retrieved Passages** to see the cited text,
-   source document name, page number, and similarity score.
-
-Use the sidebar to adjust:
-
-- **Passages to retrieve** (default 4)
-- **Minimum relevance score** (default 0.32; raise it for stricter missing-information handling)
-- **Clear documents** to reset the in-memory index
+Open `http://localhost:8501`. It uses the same `rag` package and features.
 
 A ready-to-try sample is included at `sample_docs/oop_notes.pdf`:
 
@@ -122,6 +132,11 @@ citations, and missing-information behaviour.
 ## Project structure
 
 ```text
+server.py               HTTP server for the HTML frontend + /api endpoints
+frontend/
+  index.html            Page layout
+  style.css             Styling
+  app.js                Upload, ask, and render logic
 app.py                  Streamlit user interface
 rag/
   document.py           PDF extraction and page-aware chunking

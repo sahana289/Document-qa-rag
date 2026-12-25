@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document QA — RAG</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">&#128196;</div>
+        <div>
+          <h1>Document QA</h1>
+          <p>Retrieval-Augmented Generation</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <h2>1. Documents</h2>
+        <label class="dropzone" id="dropzone" for="pdf-input">
+          <input type="file" id="pdf-input" accept="application/pdf,.pdf" multiple hidden>
+          <span class="dropzone-icon" aria-hidden="true">&#8679;</span>
+          <strong>Drop PDFs here or click to browse</strong>
+          <small>Multiple PDFs supported &middot; max 50 MB each</small>
+        </label>
+        <div id="upload-feedback" class="feedback" role="status" aria-live="polite"></div>
+        <div class="documents-head">
+          <span>Indexed documents</span>
+          <button type="button" id="clear-btn" class="link-btn">Clear all</button>
+        </div>
+        <ul id="document-list" class="document-list">
+          <li class="empty-hint">No documents uploaded yet.</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>2. Settings</h2>
+        <label class="field">
+          <span>Gemini API key</span>
+          <input type="password" id="api-key" autocomplete="off"
+                 placeholder="Paste your key or set GEMINI_API_KEY">
+        </label>
+        <label class="field">
+          <span>Gemini model</span>
+          <input type="text" id="model" value="gemini-2.5-flash">
+        </label>
+        <label class="field">
+          <span>Passages to retrieve: <output id="top-k-value">4</output></span>
+          <input type="range" id="top-k" min="1" max="8" value="4">
+        </label>
+        <label class="field">
+          <span>Minimum relevance: <output id="min-score-value">0.32</output></span>
+          <input type="range" id="min-score" min="0" max="0.8" step="0.02" value="0.32">
+        </label>
+        <p class="hint">Higher relevance makes missing-information detection stricter.</p>
+      </section>
+    </aside>
+
+    <main class="main">
+      <header class="page-header">
+        <div>
+          <h2>Ask your documents</h2>
+          <p>Answers are generated only from the retrieved passages, with document and page citations.</p>
+        </div>
+        <span id="status-badge" class="status-badge">0 chunks indexed</span>
+      </header>
+
+      <form id="ask-form" class="ask-card">
+        <label for="question" class="sr-only">Your question</label>
+        <textarea id="question" rows="3"
+                  placeholder="e.g. What are the four principles of OOP?"></textarea>
+        <div class="ask-actions">
+          <span class="hint">Press Ctrl + Enter to ask</span>
+          <button type="submit" id="ask-btn" class="primary-btn">Generate Answer</button>
+        </div>
+      </form>
+
+      <div id="error-banner" class="error-banner" hidden></div>
+
+      <section id="answer-section" class="answer-section" hidden>
+        <div class="section-title">
+          <h3>Answer</h3>
+        </div>
+        <div id="answer-card" class="answer-card"></div>
+      </section>
+
+      <section id="sources-section" class="sources-section" hidden>
+        <div class="section-title">
+          <h3>Retrieved Passages</h3>
+          <span id="sources-count" class="muted"></span>
+        </div>
+        <div id="sources-list" class="sources-list"></div>
+      </section>
+
+      <div id="welcome" class="welcome">
+        <div class="welcome-icon" aria-hidden="true">&#128221;</div>
+        <h3>Get started</h3>
+        <ol>
+          <li>Upload one or more PDF documents on the left.</li>
+          <li>Enter your Gemini API key (or set <code>GEMINI_API_KEY</code> in <code>.env</code>).</li>
+          <li>Ask a question and review the answer with its cited passages.</li>
+        </ol>
+        <p class="hint">Try <code>sample_docs/oop_notes.pdf</code> with &ldquo;What are the four principles of OOP?&rdquo; or an off-topic question to see the not-found response.</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

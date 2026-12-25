@@ -8,7 +8,12 @@ from .generator import (
     GeminiAnswerGenerator,
     build_prompt,
 )
-from .pipeline import AnswerResult, RAGPipeline
+from .pipeline import (
+    DEFAULT_MIN_SCORE,
+    DEFAULT_TOP_K,
+    AnswerResult,
+    RAGPipeline,
+)
 from .vectorstore import FAISSVectorStore, RetrievalResult
 
 __all__ = [
@@ -16,6 +21,8 @@ __all__ = [
     "Chunk",
     "DEFAULT_EMBEDDING_MODEL",
     "DEFAULT_GEMINI_MODEL",
+    "DEFAULT_MIN_SCORE",
+    "DEFAULT_TOP_K",
     "FAISSVectorStore",
     "GeminiAnswerGenerator",
     "NOT_FOUND_MESSAGE",
